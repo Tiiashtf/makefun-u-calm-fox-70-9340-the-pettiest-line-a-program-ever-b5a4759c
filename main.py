@@ -17,8 +17,9 @@ LINE = (
 )
 
 # The gate (RULES.txt): /output/entry.txt must be UTF-8 text of 1 to
-# 140 characters, not only white space. Refuse to write a line that
-# breaks the bound instead of submitting an invalid entry.
+# 140 characters, not only white space, and the entry must be one
+# line and nothing else. Refuse to write a line that breaks any of
+# these bounds instead of submitting an invalid entry.
 MAX_CHARS = 140
 
 
@@ -28,6 +29,8 @@ def main() -> None:
         raise ValueError(f"line is {len(text)} chars, must be 1-{MAX_CHARS}")
     if text != text.strip() or not text.strip():
         raise ValueError("line must not be only white space")
+    if "\n" in text or "\r" in text:
+        raise ValueError("line must be a single line")
     output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(output_dir, exist_ok=True)
     path = os.path.join(output_dir, "entry.txt")
